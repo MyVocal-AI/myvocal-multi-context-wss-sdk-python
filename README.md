@@ -1,52 +1,54 @@
-# MyVocal Multi-Context WSS SDK for Python
+# MyVocal Multi-Context TTS SDK for Python
 
-Official async Python SDK for the MyVocal enterprise Multi-Context WebSocket
-TTS API.
+Requires Python 3.9 or later, an enterprise TTS API Key with dedicated concurrency, and a voice ID. Use one voice with up to five active synthesis contexts on a connection.
 
-## Requirements
+## Install
 
-- Python 3.9+
-- `websockets` 13-15
-
-## Local ZIP installation
-
-After downloading the official Release ZIP:
+Download and extract [SDK v1.0.1](https://github.com/MyVocal-AI/myvocal-multi-context-wss-sdk-python/releases/tag/v1.0.1), then run from the extracted folder:
 
 ```bash
-pip install dist/myvocal_multi_context_wss-1.0.0-py3-none-any.whl
+python -m pip install dist/myvocal_multi_context_wss-1.0.1-py3-none-any.whl
 ```
 
-This package is not published to PyPI.
+The wheel installs the required `websockets` dependency. This package is not available on PyPI.
 
-## Minimal flow
+## Models and audio
 
-```python
-import asyncio
-import os
+Supported models: `flash_v2_5` and `multilingual_v2`. The example uses `flash_v2_5` with `pcm_16000`; edit its connection options to use another supported model or format.
 
-from myvocal_multi_wss import ConnectionOptions, MultiContextClient
+`myvocal_v4` and `myvocal_v3_turbo` require the [dialogue SDKs](https://api-docs.myvocal.ai/3892090w0) and are not supported by this endpoint.
 
+## Run the example
 
-async def main():
-    client = MultiContextClient(
-        ConnectionOptions(
-            api_key=os.environ["MYVOCAL_TTS_API_KEY"],
-            voice_id=os.environ["MYVOCAL_VOICE_ID"],
-            language_code="en",
-            idle_timeout=120,
-        )
-    )
-    await client.connect()
-    context = await client.create_context("turn_1")
-    await context.send_text("Hello from MyVocal.")
-    await context.finish()
-    await client.close_socket()
+Set your Key and voice ID:
 
-
-asyncio.run(main())
+```bash
+export MYVOCAL_TTS_API_KEY='YOUR_API_KEY'
+export MYVOCAL_VOICE_ID='YOUR_VOICE_ID'
 ```
 
-Normal completion is `flush -> close_context -> is_final`. `close_context`
-alone is cancellation and is not an implicit flush.
+PowerShell:
 
-The SDK does not automatically replay text after a transport failure.
+```powershell
+$env:MYVOCAL_TTS_API_KEY='YOUR_API_KEY'
+$env:MYVOCAL_VOICE_ID='YOUR_VOICE_ID'
+```
+
+From the extracted folder:
+
+```bash
+python examples/basic.py
+```
+
+Running the example makes a real synthesis request and consumes character usage. It demonstrates context completion without saving audio; see the usage guide to add an audio callback.
+
+## Use in your application
+
+- Normal completion requires flush, context closure, and a final event. Closing a context without flushing is cancellation.
+- [Usage guide](USAGE.md): options, audio callbacks, completion, cancellation, timeouts, and errors.
+- [API reference](https://api-docs.myvocal.ai/3758588w0): supported fields and messages.
+- [Character usage](https://api-docs.myvocal.ai/336818975e0).
+
+The SDK does not automatically reconnect or replay text.
+
+Licensed under [Apache License 2.0](LICENSE). Dependency notices are in [NOTICE](NOTICE).

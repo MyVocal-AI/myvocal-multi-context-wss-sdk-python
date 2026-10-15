@@ -1,0 +1,4 @@
+include README.md USAGE.md CONTRACT.md sdk-contract.json LICENSE NOTICE
+recursive-include examples *.py
+prune tests
+global-exclude __pycache__ *.py[cod]

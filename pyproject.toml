@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "myvocal-multi-context-wss"
-version = "1.0.0"
+version = "1.0.1"
 description = "Official MyVocal enterprise Multi-Context WebSocket TTS SDK"
 readme = "README.md"
 requires-python = ">=3.9"
